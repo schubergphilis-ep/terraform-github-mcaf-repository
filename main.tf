@@ -37,6 +37,8 @@ locals {
 
 resource "github_repository" "default" {
   # checkov:skip=CKV_GIT_3:Ensure GitHub repository has vulnerability alerts enabled - False positive, this is configured in the separate `github_repository_vulnerability_alerts` resource below. See issue https://github.com/bridgecrewio/checkov/issues/7546
+  # The provider only sends the `*merge_commit_*` settings of an enabled merge method but reads all of them back, so
+  # those of a disabled method are left at the provider default, which is also GitHub's, to avoid a perpetual diff.
   name                        = var.name
   allow_auto_merge            = var.allow_auto_merge
   allow_merge_commit          = local.allow_merge_commit
@@ -57,12 +59,12 @@ resource "github_repository" "default" {
   homepage_url                = var.homepage_url
   is_template                 = var.is_template
   license_template            = var.license_template
-  merge_commit_message        = var.merge_commit_message
-  merge_commit_title          = var.merge_commit_title
+  merge_commit_message        = local.allow_merge_commit ? var.merge_commit_message : null
+  merge_commit_title          = local.allow_merge_commit ? var.merge_commit_title : null
   source_owner                = try(split("/", var.source_repo)[0], null)
   source_repo                 = try(split("/", var.source_repo)[1], null)
-  squash_merge_commit_message = var.squash_merge_commit_message
-  squash_merge_commit_title   = var.squash_merge_commit_title
+  squash_merge_commit_message = local.allow_squash_merge ? var.squash_merge_commit_message : null
+  squash_merge_commit_title   = local.allow_squash_merge ? var.squash_merge_commit_title : null
   topics                      = var.topics
   visibility                  = var.visibility
 

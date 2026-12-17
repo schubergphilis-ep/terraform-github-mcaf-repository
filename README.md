@@ -253,6 +253,8 @@ To more easily select a single strategy, you can set the `merge_strategy` variab
 
 Using `merge_strategy` will override the above variables.
 
+The `merge_commit_*` and `squash_merge_commit_*` variables only apply while their merge method is enabled. For a disabled method, the module leaves them at GitHub's defaults: the provider does not send them, and setting them would show a change on every plan.
+
 ## Enabling GitHub Secret Protection
 
 GitHub sells two separate security add-ons for private and internal repositories, each billed per active committer:
@@ -389,15 +391,15 @@ module "mcaf-repository" {
 | <a name="input_homepage_url"></a> [homepage\_url](#input\_homepage\_url) | URL of a page describing the project | `string` | `null` | no |
 | <a name="input_is_template"></a> [is\_template](#input\_is\_template) | To mark this repository as a template repository | `bool` | `false` | no |
 | <a name="input_license_template"></a> [license\_template](#input\_license\_template) | The name of the (case sensitive) license template to use | `string` | `null` | no |
-| <a name="input_merge_commit_message"></a> [merge\_commit\_message](#input\_merge\_commit\_message) | The default commit message for merge commits | `string` | `"PR_BODY"` | no |
-| <a name="input_merge_commit_title"></a> [merge\_commit\_title](#input\_merge\_commit\_title) | The default commit title for merge commits | `string` | `"PR_TITLE"` | no |
+| <a name="input_merge_commit_message"></a> [merge\_commit\_message](#input\_merge\_commit\_message) | The default commit message for merge commits. Only applied when merge commits are enabled | `string` | `"PR_BODY"` | no |
+| <a name="input_merge_commit_title"></a> [merge\_commit\_title](#input\_merge\_commit\_title) | The default commit title for merge commits. Only applied when merge commits are enabled | `string` | `"PR_TITLE"` | no |
 | <a name="input_merge_strategy"></a> [merge\_strategy](#input\_merge\_strategy) | The merge strategy to use for pull requests | `string` | `null` | no |
 | <a name="input_pages"></a> [pages](#input\_pages) | The repository's GitHub Pages configuration. | <pre>object({<br/>    build_type     = string<br/>    branch         = optional(string)<br/>    cname          = optional(string)<br/>    https_enforced = optional(bool)<br/>    path           = optional(string, "/")<br/>    public         = optional(bool)<br/>  })</pre> | `null` | no |
 | <a name="input_repository_files"></a> [repository\_files](#input\_repository\_files) | A map of GitHub repository files that should be created | <pre>map(object({<br/>    branch              = optional(string)<br/>    commit_message      = optional(string)<br/>    commit_prefix       = optional(string)<br/>    content             = string<br/>    managed             = optional(bool, true)<br/>    overwrite_on_create = optional(bool, false)<br/>    skip_ci             = optional(bool, false)<br/>  }))</pre> | `{}` | no |
 | <a name="input_secret_protection"></a> [secret\_protection](#input\_secret\_protection) | Configures the GitHub Secret Protection add-on (secret scanning and push protection). On private and internal repositories this requires a Secret Protection license, billed per active committer. Leave `null` to not manage these settings. | <pre>object({<br/>    enabled         = bool<br/>    push_protection = optional(bool, true)<br/>  })</pre> | `null` | no |
 | <a name="input_source_repo"></a> [source\_repo](#input\_source\_repo) | The source repository to create this repository from in format owner/repo | `string` | `null` | no |
-| <a name="input_squash_merge_commit_message"></a> [squash\_merge\_commit\_message](#input\_squash\_merge\_commit\_message) | The default commit message for squash merges | `string` | `"COMMIT_MESSAGES"` | no |
-| <a name="input_squash_merge_commit_title"></a> [squash\_merge\_commit\_title](#input\_squash\_merge\_commit\_title) | The default commit title for squash merges | `string` | `"PR_TITLE"` | no |
+| <a name="input_squash_merge_commit_message"></a> [squash\_merge\_commit\_message](#input\_squash\_merge\_commit\_message) | The default commit message for squash merges. Only applied when squash merges are enabled | `string` | `"COMMIT_MESSAGES"` | no |
+| <a name="input_squash_merge_commit_title"></a> [squash\_merge\_commit\_title](#input\_squash\_merge\_commit\_title) | The default commit title for squash merges. Only applied when squash merges are enabled | `string` | `"PR_TITLE"` | no |
 | <a name="input_tag_protection"></a> [tag\_protection](#input\_tag\_protection) | The repository tag protection pattern | `string` | `null` | no |
 | <a name="input_template_repository"></a> [template\_repository](#input\_template\_repository) | The settings of the template repostitory to use on creation | <pre>object({<br/>    owner      = string<br/>    repository = string<br/>  })</pre> | `null` | no |
 | <a name="input_topics"></a> [topics](#input\_topics) | A list of topics to set on the repository | `list(string)` | `[]` | no |

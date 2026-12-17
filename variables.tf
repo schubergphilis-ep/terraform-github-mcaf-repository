@@ -467,7 +467,7 @@ variable "license_template" {
 variable "merge_commit_message" {
   type        = string
   default     = "PR_BODY"
-  description = "The default commit message for merge commits"
+  description = "The default commit message for merge commits. Only applied when merge commits are enabled"
 
   validation {
     condition     = can(regex("^(PR_BODY|PR_TITLE|BLANK)$", var.merge_commit_message))
@@ -478,7 +478,7 @@ variable "merge_commit_message" {
 variable "merge_commit_title" {
   type        = string
   default     = "PR_TITLE"
-  description = "The default commit title for merge commits"
+  description = "The default commit title for merge commits. Only applied when merge commits are enabled"
 
   validation {
     condition     = can(regex("^(PR_TITLE|MERGE_MESSAGE)$", var.merge_commit_title))
@@ -576,7 +576,7 @@ variable "source_repo" {
 variable "squash_merge_commit_message" {
   type        = string
   default     = "COMMIT_MESSAGES"
-  description = "The default commit message for squash merges"
+  description = "The default commit message for squash merges. Only applied when squash merges are enabled"
 
   validation {
     condition     = can(regex("^(PR_BODY|COMMIT_MESSAGES|BLANK)$", var.squash_merge_commit_message))
@@ -587,7 +587,7 @@ variable "squash_merge_commit_message" {
 variable "squash_merge_commit_title" {
   type        = string
   default     = "PR_TITLE"
-  description = "The default commit title for squash merges"
+  description = "The default commit title for squash merges. Only applied when squash merges are enabled"
 
   validation {
     condition     = can(regex("^(PR_TITLE|COMMIT_OR_PR_TITLE)$", var.squash_merge_commit_title))
