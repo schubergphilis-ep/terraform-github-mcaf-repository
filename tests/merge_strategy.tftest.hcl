@@ -1,4 +1,5 @@
-mock_provider "github" {}
+# Runs against the real provider: a mock provider skips the schema defaults, which are what a disabled merge
+# method's commit settings must plan to.
 
 run "setup" {
   module {
@@ -6,7 +7,7 @@ run "setup" {
   }
 }
 
-run "squash_leaves_merge_commit_settings_unset" {
+run "squash" {
   variables {
     name                        = "merge-strategy-${run.setup.random_string}"
     merge_strategy              = "squash"
@@ -20,20 +21,16 @@ run "squash_leaves_merge_commit_settings_unset" {
   command = plan
 
   assert {
-    condition     = resource.github_repository.default.squash_merge_commit_message == "PR_BODY"
-    error_message = "squash_merge_commit_message should be set when squash merges are enabled"
+    condition     = resource.github_repository.default.squash_merge_commit_title == "PR_TITLE" && resource.github_repository.default.squash_merge_commit_message == "PR_BODY"
+    error_message = "Squash merge settings should follow the variables when squash merges are enabled"
   }
   assert {
-    condition     = resource.github_repository.default.squash_merge_commit_title == "PR_TITLE"
-    error_message = "squash_merge_commit_title should be set when squash merges are enabled"
-  }
-  assert {
-    condition     = resource.github_repository.default.merge_commit_message == null && resource.github_repository.default.merge_commit_title == null
-    error_message = "Merge commit settings should be left unset when merge commits are disabled"
+    condition     = resource.github_repository.default.merge_commit_title == "MERGE_MESSAGE" && resource.github_repository.default.merge_commit_message == "PR_TITLE"
+    error_message = "Merge commit settings should plan to the provider defaults when merge commits are disabled"
   }
 }
 
-run "merge_leaves_squash_settings_unset" {
+run "merge" {
   variables {
     name           = "merge-strategy-${run.setup.random_string}"
     merge_strategy = "merge"
@@ -46,16 +43,16 @@ run "merge_leaves_squash_settings_unset" {
   command = plan
 
   assert {
-    condition     = resource.github_repository.default.merge_commit_message == "PR_BODY" && resource.github_repository.default.merge_commit_title == "PR_TITLE"
-    error_message = "Merge commit settings should be set when merge commits are enabled"
+    condition     = resource.github_repository.default.merge_commit_title == "PR_TITLE" && resource.github_repository.default.merge_commit_message == "PR_BODY"
+    error_message = "Merge commit settings should follow the variables when merge commits are enabled"
   }
   assert {
-    condition     = resource.github_repository.default.squash_merge_commit_message == null && resource.github_repository.default.squash_merge_commit_title == null
-    error_message = "Squash merge settings should be left unset when squash merges are disabled"
+    condition     = resource.github_repository.default.squash_merge_commit_title == "COMMIT_OR_PR_TITLE" && resource.github_repository.default.squash_merge_commit_message == "COMMIT_MESSAGES"
+    error_message = "Squash merge settings should plan to the provider defaults when squash merges are disabled"
   }
 }
 
-run "rebase_leaves_all_settings_unset" {
+run "rebase" {
   variables {
     name           = "merge-strategy-${run.setup.random_string}"
     merge_strategy = "rebase"
@@ -69,16 +66,39 @@ run "rebase_leaves_all_settings_unset" {
 
   assert {
     condition = alltrue([
-      resource.github_repository.default.merge_commit_message == null,
-      resource.github_repository.default.merge_commit_title == null,
-      resource.github_repository.default.squash_merge_commit_message == null,
-      resource.github_repository.default.squash_merge_commit_title == null,
+      resource.github_repository.default.merge_commit_title == "MERGE_MESSAGE",
+      resource.github_repository.default.merge_commit_message == "PR_TITLE",
+      resource.github_repository.default.squash_merge_commit_title == "COMMIT_OR_PR_TITLE",
+      resource.github_repository.default.squash_merge_commit_message == "COMMIT_MESSAGES",
     ])
-    error_message = "Commit settings should be left unset when only rebase merges are enabled"
+    error_message = "All commit settings should plan to the provider defaults when only rebase merges are enabled"
   }
 }
 
-run "all_methods_enabled_sets_all_settings" {
+run "allow_variables_without_merge_strategy" {
+  variables {
+    name               = "merge-strategy-${run.setup.random_string}"
+    allow_merge_commit = false
+    allow_squash_merge = true
+  }
+
+  module {
+    source = "./"
+  }
+
+  command = plan
+
+  assert {
+    condition     = resource.github_repository.default.squash_merge_commit_title == "PR_TITLE" && resource.github_repository.default.squash_merge_commit_message == "COMMIT_MESSAGES"
+    error_message = "Squash merge settings should follow the variables when allow_squash_merge is true"
+  }
+  assert {
+    condition     = resource.github_repository.default.merge_commit_title == "MERGE_MESSAGE" && resource.github_repository.default.merge_commit_message == "PR_TITLE"
+    error_message = "Merge commit settings should plan to the provider defaults when allow_merge_commit is false"
+  }
+}
+
+run "all_methods_enabled" {
   variables {
     name = "merge-strategy-${run.setup.random_string}"
   }
@@ -91,11 +111,11 @@ run "all_methods_enabled_sets_all_settings" {
 
   assert {
     condition = alltrue([
-      resource.github_repository.default.merge_commit_message == "PR_BODY",
       resource.github_repository.default.merge_commit_title == "PR_TITLE",
-      resource.github_repository.default.squash_merge_commit_message == "COMMIT_MESSAGES",
+      resource.github_repository.default.merge_commit_message == "PR_BODY",
       resource.github_repository.default.squash_merge_commit_title == "PR_TITLE",
+      resource.github_repository.default.squash_merge_commit_message == "COMMIT_MESSAGES",
     ])
-    error_message = "All commit settings should be set when merge commits and squash merges are enabled"
+    error_message = "All commit settings should follow the variables when merge commits and squash merges are enabled"
   }
 }

@@ -37,28 +37,28 @@ locals {
 
 resource "github_repository" "default" {
   # checkov:skip=CKV_GIT_3:Ensure GitHub repository has vulnerability alerts enabled - False positive, this is configured in the separate `github_repository_vulnerability_alerts` resource below. See issue https://github.com/bridgecrewio/checkov/issues/7546
-  # The provider only sends the `*merge_commit_*` settings of an enabled merge method but reads all of them back, so
-  # those of a disabled method are left at the provider default, which is also GitHub's, to avoid a perpetual diff.
-  name                        = var.name
-  allow_auto_merge            = var.allow_auto_merge
-  allow_merge_commit          = local.allow_merge_commit
-  allow_rebase_merge          = local.allow_rebase_merge
-  allow_squash_merge          = local.allow_squash_merge
-  allow_update_branch         = var.allow_update_branch
-  archive_on_destroy          = var.archive_on_destroy
-  archived                    = var.archived
-  auto_init                   = var.auto_init
-  delete_branch_on_merge      = var.delete_branch_on_merge
-  description                 = var.description
-  fork                        = var.source_repo != null
-  gitignore_template          = var.gitignore_template
-  has_discussions             = var.has_discussions
-  has_issues                  = var.has_issues
-  has_projects                = var.has_projects
-  has_wiki                    = var.has_wiki
-  homepage_url                = var.homepage_url
-  is_template                 = var.is_template
-  license_template            = var.license_template
+  name                   = var.name
+  allow_auto_merge       = var.allow_auto_merge
+  allow_merge_commit     = local.allow_merge_commit
+  allow_rebase_merge     = local.allow_rebase_merge
+  allow_squash_merge     = local.allow_squash_merge
+  allow_update_branch    = var.allow_update_branch
+  archive_on_destroy     = var.archive_on_destroy
+  archived               = var.archived
+  auto_init              = var.auto_init
+  delete_branch_on_merge = var.delete_branch_on_merge
+  description            = var.description
+  fork                   = var.source_repo != null
+  gitignore_template     = var.gitignore_template
+  has_discussions        = var.has_discussions
+  has_issues             = var.has_issues
+  has_projects           = var.has_projects
+  has_wiki               = var.has_wiki
+  homepage_url           = var.homepage_url
+  is_template            = var.is_template
+  license_template       = var.license_template
+  # The provider only sends the commit settings of an enabled merge method but reads all four back, so a disabled
+  # method expects the provider defaults (also GitHub's). Repositories storing other values are reset per UPGRADING.md.
   merge_commit_message        = local.allow_merge_commit ? var.merge_commit_message : null
   merge_commit_title          = local.allow_merge_commit ? var.merge_commit_title : null
   source_owner                = try(split("/", var.source_repo)[0], null)

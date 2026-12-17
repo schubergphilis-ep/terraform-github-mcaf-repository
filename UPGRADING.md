@@ -4,6 +4,19 @@ This document captures breaking changes.
 
 When upgrading, it is important to go from one major version to the next. Skipping major versions may cause errors that are not documented here.
 
+## Upgrading to v8.2.0
+
+### Commit settings of disabled merge methods
+
+The commit title and message settings of a disabled merge method are no longer passed to `github_repository`. The provider never sent them to GitHub, but compared them with what GitHub returns, so a repository that stored other values showed the same change on every plan. The module now expects GitHub's defaults for a disabled method:
+
+| Merge method disabled | Expected title | Expected message |
+| --------------------- | -------------- | ---------------- |
+| Merge commits | `merge_commit_title = "MERGE_MESSAGE"` | `merge_commit_message = "PR_TITLE"` |
+| Squash merges | `squash_merge_commit_title = "COMMIT_OR_PR_TITLE"` | `squash_merge_commit_message = "COMMIT_MESSAGES"` |
+
+GitHub keeps the stored values when a method is disabled, and Terraform cannot change them while it is. Repositories created by earlier versions of this module typically store the module's values (`PR_TITLE`/`PR_BODY` for merge commits, `PR_TITLE` as squash title) and show a change on every plan after upgrading. Before upgrading, reset those settings with the GitHub API (`PATCH /repos/{owner}/{repo}`). If GitHub does not store the values while the method is disabled, enable the method in the same request and disable it again in a second one. These settings have no effect while their method is disabled, so the reset does not change how pull requests are merged.
+
 ## Upgrading to v8.0.0
 
 ### Pull requests require 1 approval by default

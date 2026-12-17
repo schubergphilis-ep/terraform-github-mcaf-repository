@@ -253,7 +253,7 @@ To more easily select a single strategy, you can set the `merge_strategy` variab
 
 Using `merge_strategy` will override the above variables.
 
-The `merge_commit_*` and `squash_merge_commit_*` variables only apply while their merge method is enabled. For a disabled method, the module leaves them at GitHub's defaults: the provider does not send them, and setting them would show a change on every plan.
+The `merge_commit_*` and `squash_merge_commit_*` variables only apply while their merge method is enabled. The provider never sends the commit settings of a disabled method but still reads them back, so the module expects GitHub's defaults for them: `MERGE_MESSAGE`/`PR_TITLE` for merge commits and `COMMIT_OR_PR_TITLE`/`COMMIT_MESSAGES` for squash merges. GitHub keeps the stored values when a method is disabled, so a repository that holds other values shows a change on every plan until they are reset (see [UPGRADING.md](UPGRADING.md)).
 
 ## Enabling GitHub Secret Protection
 
